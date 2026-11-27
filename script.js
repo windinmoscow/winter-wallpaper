@@ -6,7 +6,7 @@ var TEXT = {
   before: {
     eyebrow: 'Совсем скоро начнётся',
     title: 'что-то особенное',
-    label: 'До первого окошка'
+    label: 'Ждать осталось'
   },
   advent: {
     eyebrow: 'Сегодня открываем окошко',
@@ -24,11 +24,11 @@ var TEXT = {
   },
   newYearSoon: {
     eyebrow: '',
-    title: 'С наступающим Новым годом!'
+    title: 'С\u00a0наступающим Новым\u00a0годом!'
   },
   newYear: {
     eyebrow: '',
-    title: 'С Новым годом!'
+    title: 'С\u00a0Новым\u00a0годом!'
   },
   lessThanMinute: 'Меньше минуты!',
   units: {
@@ -126,6 +126,7 @@ if (typeof document !== 'undefined') (function () {
   var el = {
     card: document.getElementById('card'),
     eyebrow: document.getElementById('eyebrow'),
+    no: document.getElementById('no'),
     title: document.getElementById('title'),
     label: document.getElementById('label'),
     countdown: document.getElementById('countdown'),
@@ -153,7 +154,10 @@ if (typeof document !== 'undefined') (function () {
       el.card.setAttribute('data-state', s.kind);
     }
     set('eyebrow', el.eyebrow, s.text.eyebrow);
-    set('title', el.title, s.title || s.text.title);
+    var title = s.title || s.text.title;
+    var numbered = title.charAt(0) === '№'; // знак «№» рисуем отдельно и мельче
+    el.no.hidden = !numbered;
+    set('title', el.title, numbered ? title.slice(1) : title);
     el.timer.hidden = !s.countdown;
     if (s.countdown) {
       set('label', el.label, s.text.label + ':');
@@ -179,49 +183,74 @@ if (typeof document !== 'undefined') (function () {
   window.addEventListener('focus', render);
 
   // ===== Снег =====
+  // Три «плана» глубины: дальние снежинки мелкие, медленные и бледные,
+  // ближние — крупные, мягкие и быстрые. Сверху всё слегка сносит ветром.
   var canvas = document.getElementById('snow');
   var ctx = canvas.getContext('2d');
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var FRAME_MS = 1000 / 30;
-  var W = 0, H = 0, flakes = [], sprite = null, rafId = 0, last = 0;
+  var W = 0, H = 0, K = 1, flakes = [], sprites = [], soft = null, rafId = 0, last = 0;
 
-  function makeSprite(px) {
+  // Узорная шестилучевая снежинка, три разных рисунка
+  function makeSprite(px, kind) {
     var c = document.createElement('canvas');
     c.width = c.height = px;
     var g = c.getContext('2d');
-    var r = px / 2 - 1;
+    var r = px / 2 - 2;
+    var twigs = kind === 0 ? [[0.5, 0.3], [0.76, 0.2]]
+              : kind === 1 ? [[0.34, 0.16], [0.6, 0.3]]
+              : [[0.3, 0.2], [0.55, 0.26], [0.8, 0.15]];
     g.translate(px / 2, px / 2);
     g.strokeStyle = '#fff';
     g.lineCap = 'round';
-    g.lineWidth = Math.max(1, px / 18);
+    g.lineWidth = Math.max(1, px / 20);
     for (var k = 0; k < 6; k++) {
       g.beginPath();
       g.moveTo(0, 0); g.lineTo(0, -r);
-      g.moveTo(0, -r * 0.55); g.lineTo(-r * 0.28, -r * 0.8);
-      g.moveTo(0, -r * 0.55); g.lineTo(r * 0.28, -r * 0.8);
+      for (var t = 0; t < twigs.length; t++) {
+        var at = -r * twigs[t][0], len = r * twigs[t][1];
+        g.moveTo(0, at); g.lineTo(-len * 0.8, at - len);
+        g.moveTo(0, at); g.lineTo(len * 0.8, at - len);
+      }
       g.stroke();
       g.rotate(Math.PI / 3);
     }
     return c;
   }
 
+  // Мягкий «пушистый» кружок для крупных ближних снежинок
+  function makeSoft(px) {
+    var c = document.createElement('canvas');
+    c.width = c.height = px;
+    var g = c.getContext('2d');
+    var grad = g.createRadialGradient(px / 2, px / 2, 0, px / 2, px / 2, px / 2);
+    grad.addColorStop(0, 'rgba(255,255,255,1)');
+    grad.addColorStop(0.45, 'rgba(255,255,255,.92)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, px, px);
+    return c;
+  }
+
   function rand(a, b) { return a + Math.random() * (b - a); }
 
   function newFlake(anywhere) {
-    var fancy = Math.random() < 0.1;
-    var size = fancy ? rand(9, 16) : rand(1, 5);
+    var fancy = Math.random() < 0.14;
+    var z = Math.pow(Math.random(), 1.5); // 0 — далеко, 1 — близко; дальних больше
     return {
-      x: rand(0, W),
-      y: anywhere ? rand(0, H) : rand(-20, -5),
-      size: size,
+      x: rand(-20, W + 20),
+      y: anywhere ? rand(-20, H) : rand(-40, -10),
+      z: z,
       fancy: fancy,
-      speed: rand(18, 45) + size * 3, // px/сек
-      sway: rand(6, 22),
-      swayFreq: rand(0.3, 0.9),
+      kind: Math.floor(rand(0, 3)),
+      size: (fancy ? 14 + z * 26 : 1.6 + z * 6.2) * K,
+      speed: (fancy ? 16 + z * 24 : 14 + z * 46) * K, // px/сек
+      sway: (5 + z * 20) * K,
+      swayFreq: rand(0.25, 0.8),
       phase: rand(0, Math.PI * 2),
-      alpha: rand(0.4, 0.9),
+      alpha: fancy ? 0.6 + z * 0.38 : 0.5 + z * 0.45,
       rot: rand(0, Math.PI),
-      spin: rand(-0.4, 0.4)
+      spin: rand(-0.35, 0.35)
     };
   }
 
@@ -229,34 +258,42 @@ if (typeof document !== 'undefined') (function () {
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = window.innerWidth;
     H = window.innerHeight;
+    K = Math.max(0.8, Math.min(1.7, W / 1470)); // чтобы на большом мониторе снег не мельчал
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    sprite = makeSprite(Math.round(28 * dpr));
+    var px = Math.round(44 * K * dpr);
+    sprites = [makeSprite(px, 0), makeSprite(px, 1), makeSprite(px, 2)];
+    soft = makeSoft(Math.round(20 * K * dpr));
 
-    var count = Math.max(80, Math.min(150, Math.round(W * H / 11000)));
+    var count = Math.max(140, Math.min(260, Math.round(W * H / 5800)));
     if (reduced) count = Math.round(count / 3);
-    while (flakes.length < count) flakes.push(newFlake(true));
-    flakes.length = count;
+    flakes = [];
+    for (var i = 0; i < count; i++) flakes.push(newFlake(true));
   }
 
   function step(dt, time) {
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = '#fff';
     var slow = reduced ? 0.4 : 1;
+    var wind = (Math.sin(time * 0.07) * 11 + Math.sin(time * 0.023 + 1) * 7) * K * slow;
     for (var i = 0; i < flakes.length; i++) {
       var f = flakes[i];
       f.y += f.speed * slow * dt;
+      f.x += wind * (0.3 + f.z) * dt;
       f.rot += f.spin * dt;
-      if (f.y > H + 15) { flakes[i] = f = newFlake(false); }
+      if (f.y > H + 20) { flakes[i] = f = newFlake(false); }
+      if (f.x < -40) f.x += W + 80; else if (f.x > W + 40) f.x -= W + 80;
       var x = f.x + Math.sin(time * f.swayFreq + f.phase) * f.sway;
       ctx.globalAlpha = f.alpha;
       if (f.fancy) {
         ctx.save();
         ctx.translate(x, f.y);
         ctx.rotate(f.rot);
-        ctx.drawImage(sprite, -f.size / 2, -f.size / 2, f.size, f.size);
+        ctx.drawImage(sprites[f.kind], -f.size / 2, -f.size / 2, f.size, f.size);
         ctx.restore();
+      } else if (f.size > 3.4 * K) {
+        ctx.drawImage(soft, x - f.size * 0.8, f.y - f.size * 0.8, f.size * 1.6, f.size * 1.6);
       } else {
         ctx.beginPath();
         ctx.arc(x, f.y, f.size / 2, 0, Math.PI * 2);

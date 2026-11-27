@@ -48,7 +48,15 @@ html, body {
   cursor: default;
 }
 
-/* ===== Слои: дудлы → снег → карточка ===== */
+/* тёплый свет за карточкой, затемнение к краям, зерно крафта — всё статичное */
+body {
+  background-image:
+    radial-gradient(ellipse 46% 52% at 50% 53%, rgba(255, 233, 200, .42), rgba(255, 233, 200, .12) 55%, transparent 100%),
+    radial-gradient(ellipse 85% 85% at 50% 50%, transparent 40%, rgba(52, 28, 12, .5) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .22  0 0 0 0 .13  0 0 0 0 .06  0 0 0 1.1 -.42'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ===== Слои: дудлы → снег → сугробы → карточка ===== */
 .doodles, #snow {
   position: fixed;
   top: 0; left: 0;
@@ -60,52 +68,74 @@ html, body {
 .doodles .ink use {
   fill: none;
   stroke: var(--white);
-  stroke-width: 2.6;
+  stroke-width: 2.3;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-dasharray: 7 6;
-  opacity: .8;
+  stroke-dasharray: 6 6;
+  opacity: .5;
 }
-.doodles .dots circle { fill: var(--white); opacity: .75; }
+.doodles .dots circle { fill: var(--white); opacity: .5; }
+
+.drifts {
+  position: fixed;
+  left: 0; bottom: 0;
+  z-index: 2;
+  width: 100%;
+  height: 15vh;
+}
+.drift-back { fill: #F3E2D0; opacity: .72; }
+.drift-front { fill: var(--cream); }
 
 /* ===== Карточка ===== */
 .stage {
   position: fixed;
   top: 0; left: 0; right: 0; bottom: 0;
-  z-index: 2;
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: center;
-  /* строка меню сверху, Dock снизу; карточка чуть ниже центра */
-  padding: 6vh 4vw 10vh;
+  /* строка меню сверху, Dock и сугробы снизу */
+  padding: 8vh 4vw 15vh;
 }
 
 .card {
   position: relative;
-  transform: translateY(5vh);
-  width: clamp(18rem, 34vw, 42rem);
-  padding: clamp(2.6rem, 5.2vw, 5rem) clamp(1.6rem, 3vw, 3rem) clamp(1.6rem, 3vw, 2.8rem);
+  transform: translateY(2vh);
+  width: clamp(18rem, 35vw, 44rem);
+  padding: clamp(3.4rem, 6.4vw, 6.4rem) clamp(1.6rem, 3vw, 3rem) clamp(1.6rem, 2.8vw, 2.8rem);
   background: var(--cream);
   border-radius: clamp(1rem, 2vw, 2rem);
-  box-shadow: 0 .6vw 1.8vw rgba(70, 45, 25, .18);
+  box-shadow: 0 1.2vw 2.6vw rgba(52, 30, 14, .3), 0 .15vw .4vw rgba(52, 30, 14, .18);
   text-align: center;
 }
 .card::before {
   content: '';
   position: absolute;
-  top: clamp(.5rem, .9vw, 1rem); right: clamp(.5rem, .9vw, 1rem);
-  bottom: clamp(.5rem, .9vw, 1rem); left: clamp(.5rem, .9vw, 1rem);
-  border: 2px dashed var(--rose);
-  border-radius: clamp(.6rem, 1.4vw, 1.4rem);
+  top: clamp(.7rem, 1.1vw, 1.1rem); right: clamp(.7rem, 1.1vw, 1.1rem);
+  bottom: clamp(.7rem, 1.1vw, 1.1rem); left: clamp(.7rem, 1.1vw, 1.1rem);
+  border: 1.5px dashed rgba(142, 79, 75, .5);
+  border-radius: clamp(.7rem, 1.4vw, 1.4rem);
   pointer-events: none;
 }
+
+/* снег, который «намело» на верх карточки */
+.cap {
+  position: absolute;
+  left: -2%;
+  top: clamp(-2.2rem, -1.75vw, -.9rem);
+  width: 104%;
+  height: clamp(2.8rem, 5.5vw, 7rem);
+  overflow: visible;
+}
+.cap-snow { fill: var(--white); }
+.cap-shade { fill: rgba(120, 78, 48, .16); }
 
 .bow {
   position: absolute;
   left: 50%;
   top: 0;
-  width: clamp(6rem, 11vw, 12rem);
-  transform: translate(-50%, -52%);
+  width: clamp(7rem, 14vw, 16rem);
+  transform: translate(-50%, -62%);
   overflow: visible;
 }
 .bow-fill path { fill: var(--rose); stroke: var(--rose-dark); stroke-width: 2.5; stroke-linejoin: round; }
@@ -114,9 +144,9 @@ html, body {
 
 .eyebrow {
   font-style: italic;
-  font-size: clamp(1rem, 1.55vw, 1.6rem);
+  font-size: clamp(1rem, 1.5vw, 1.6rem);
   color: var(--rose-dark);
-  letter-spacing: .01em;
+  letter-spacing: .025em;
 }
 .eyebrow:empty { display: none; }
 
@@ -125,44 +155,63 @@ html, body {
   font-weight: 400;
   font-size: clamp(5rem, 11vw, 12rem);
   line-height: 1;
-  margin: .1em 0 .12em;
+  margin: .08em 0 .16em;
   color: var(--sage-dark);
 }
+.no {
+  font-family: var(--text);
+  font-style: italic;
+  font-size: .32em;
+  vertical-align: .9em;
+  margin-right: .14em;
+  color: var(--rose-dark);
+}
+.no[hidden] { display: none; }
 
 .timer {
-  font-size: clamp(1rem, 1.5vw, 1.55rem);
-  line-height: 1.4;
+  display: grid;
+  justify-items: center;
+  gap: .2em;
+  font-size: clamp(1rem, 1.35vw, 1.4rem);
+  line-height: 1.45;
 }
 .timer[hidden] { display: none; }
-.label { font-style: italic; }
+.label { color: var(--sage-dark); font-style: italic; }
 .countdown {
   display: inline-block;
   font-family: var(--display);
-  font-size: 1.35em;
+  font-size: clamp(1.45rem, 2.3vw, 2.4rem);
+  line-height: 1.18;
   color: var(--rose-dark);
-  white-space: nowrap;
 }
 
 .heart { display: none; width: clamp(2rem, 3.2vw, 3.4rem); margin: .2em auto 0; overflow: visible; }
 .heart use { fill: var(--rose); stroke: var(--rose-dark); stroke-width: 2; }
 
-/* 28 точек — открытые и будущие окошки */
+/* 28 точек — прошедшие дни, сегодня, будущие */
 .dots-row {
   display: grid;
   grid-template-columns: repeat(14, auto);
   justify-content: center;
-  gap: clamp(.3rem, .45vw, .5rem);
-  margin: clamp(1.2rem, 2vw, 2rem) auto 0;
+  gap: clamp(.35rem, .5vw, .58rem);
+  margin: clamp(1.3rem, 2vw, 2rem) auto 0;
+  padding-top: clamp(1rem, 1.5vw, 1.5rem);
+  border-top: 1px solid rgba(94, 107, 78, .16);
   font-size: clamp(1rem, 1.4vw, 1.5rem);
 }
 .dots-row[hidden] { display: none; }
 .dots-row i {
-  width: .45em; height: .45em;
+  display: block;
+  width: .42em; height: .42em;
   border-radius: 50%;
-  border: 1.5px solid var(--sage);
+  border: 1px solid rgba(94, 107, 78, .58);
 }
-.dots-row i.done { background: var(--sage); }
-.dots-row i.today { background: var(--rose); border-color: var(--rose-dark); }
+.dots-row i.done { background: var(--sage); border-color: var(--sage); }
+.dots-row i.today {
+  background: var(--rose);
+  border-color: var(--rose-dark);
+  box-shadow: 0 0 0 .16em rgba(227, 169, 166, .3);
+}
 
 /* Состояния, где вместо номера — фраза */
 .card[data-state="before"] .title,
@@ -171,18 +220,47 @@ html, body {
 .card[data-state="newYear"] .title {
   font-family: var(--text);
   font-style: italic;
-  font-size: clamp(2.2rem, 3.9vw, 4.2rem);
+  font-size: clamp(2.2rem, 4vw, 4.4rem);
   line-height: 1.15;
   margin: .25em 0 .45em;
 }
+.card[data-state="newYear"] .title { font-size: clamp(2rem, 3.7vw, 4.1rem); }
+.card[data-state="newYearSoon"] .title { font-size: clamp(1.8rem, 3.3vw, 3.7rem); }
 .card[data-state="day29"] .heart { display: block; }
 .card[data-state="day29"] .title { margin-bottom: .1em; }
+
+@media (max-width: 42rem) {
+  .stage { padding: 7vh 1.25rem 14vh; }
+  .card {
+    width: min(100%, 32rem);
+    padding: 3.6rem 1.35rem 1.55rem;
+    border-radius: 1.3rem;
+  }
+  .cap { top: -1rem; height: 3rem; }
+  .bow { width: clamp(5.5rem, 24vw, 7.25rem); }
+  .eyebrow { font-size: clamp(1rem, 4vw, 1.25rem); }
+  .title { font-size: clamp(4.25rem, 19vw, 6.5rem); }
+  .timer { font-size: clamp(.98rem, 4vw, 1.15rem); }
+  .countdown { font-size: clamp(1.3rem, 6vw, 1.75rem); }
+  .dots-row { margin-top: 1.2rem; padding-top: 1rem; font-size: clamp(.95rem, 4vw, 1.15rem); }
+  .card[data-state="before"] .title,
+  .card[data-state="day29"] .title,
+  .card[data-state="newYearSoon"] .title,
+  .card[data-state="newYear"] .title { font-size: clamp(2rem, 9vw, 3.2rem); }
+}
+
+@media (max-height: 38rem) and (min-width: 42.01rem) {
+  .stage { padding-top: 2.4rem; padding-bottom: 12vh; }
+  .card { padding-top: 3.8rem; padding-bottom: 1.4rem; }
+  .title { font-size: clamp(4rem, 8vw, 7rem); }
+  .dots-row { margin-top: 1rem; padding-top: .8rem; }
+}
 
 /* ===== Отладка (?now=...) ===== */
 .debug {
   position: fixed;
-  left: 1rem; bottom: 1rem;
-  z-index: 3;
+  left: 1rem; top: 1rem;
+  z-index: 4;
   padding: .3rem .6rem;
   border-radius: .4rem;
   background: rgba(0, 0, 0, .45);
