@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Зимние обои</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- «Маркерные» дудлы по крафту -->
+  <svg class="doodles" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <path id="star" d="M0-22 6-7 22-6 9 4 14 21 0 11-14 21-9 4-22-6-6-7Z"/>
+      <path id="heart" d="M0 18C-24 2-22-14-11-16-5-17-1-12 0-8 1-12 5-17 11-16 22-14 24 2 0 18Z"/>
+      <path id="swirl" d="M0 0C6-2 8 6 2 9-6 13-13 4-10-4-6-14 8-16 15-8 23 2 19 17 6 22"/>
+      <path id="spark" d="M0-14V14M-14 0H14M-9-9 9 9M9-9-9 9"/>
+      <path id="twig" d="M0 40C4 20 2 0-6-30M-1 12C-12 8-18 0-20-8M1-6C10-10 15-18 16-26M-3-18C-12-22-14-30-13-38"/>
+    </defs>
+    <g class="ink">
+      <use href="#star" transform="translate(150 150) rotate(-12)"/>
+      <use href="#heart" transform="translate(330 300) rotate(-14) scale(1.2)"/>
+      <use href="#swirl" transform="translate(110 520) scale(1.6) rotate(20)"/>
+      <use href="#spark" transform="translate(260 760)"/>
+      <use href="#star" transform="translate(420 880) rotate(14) scale(.8)"/>
+      <use href="#twig" transform="translate(470 120) rotate(-24) scale(1.3)"/>
+      <use href="#heart" transform="translate(140 900) rotate(10) scale(.8)"/>
+      <use href="#spark" transform="translate(560 420) scale(.7)"/>
+
+      <use href="#star" transform="translate(1180 120) rotate(8) scale(.75)"/>
+      <use href="#swirl" transform="translate(1260 520) scale(1.5) rotate(-120)"/>
+      <use href="#heart" transform="translate(1420 690) rotate(12) scale(1.1)"/>
+      <use href="#spark" transform="translate(1090 840) scale(.9)"/>
+      <use href="#star" transform="translate(1500 900) rotate(-10)"/>
+      <use href="#twig" transform="translate(1520 380) rotate(18) scale(1.2)"/>
+      <use href="#heart" transform="translate(1060 250) rotate(-8) scale(.65)"/>
+      <use href="#spark" transform="translate(700 80) scale(.6)"/>
+      <use href="#star" transform="translate(880 950) rotate(22) scale(.6)"/>
+    </g>
+    <g class="dots">
+      <circle cx="230" cy="210" r="3"/><circle cx="250" cy="226" r="2"/><circle cx="212" cy="236" r="2.5"/>
+      <circle cx="380" cy="600" r="3"/><circle cx="60" cy="300" r="2.5"/><circle cx="300" cy="960" r="3"/>
+      <circle cx="610" cy="700" r="2.5"/><circle cx="520" cy="980" r="2"/><circle cx="800" cy="40" r="2.5"/>
+      <circle cx="1330" cy="250" r="3"/><circle cx="1110" cy="420" r="2.5"/><circle cx="1360" cy="860" r="3"/>
+      <circle cx="1560" cy="560" r="2.5"/><circle cx="1190" cy="980" r="2"/><circle cx="1020" cy="660" r="2.5"/>
+    </g>
+  </svg>
+
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <main class="stage">
+    <section class="card" id="card">
+      <svg class="bow" viewBox="0 0 200 120" aria-hidden="true">
+        <g class="bow-fill">
+          <path d="M100 52C78 18 30 8 22 30 14 52 50 70 100 60Z"/>
+          <path d="M100 52C122 18 170 8 178 30 186 52 150 70 100 60Z"/>
+          <path d="M94 62 70 112 84 106 90 118 100 66Z"/>
+          <path d="M106 62 130 112 116 106 110 118 100 66Z"/>
+        </g>
+        <g class="bow-stitch">
+          <path d="M92 52C74 28 40 20 34 34 30 46 54 58 90 58"/>
+          <path d="M108 52C126 28 160 20 166 34 170 46 146 58 110 58"/>
+        </g>
+        <rect class="bow-knot" x="88" y="46" width="24" height="20" rx="8"/>
+      </svg>
+
+      <p class="eyebrow" id="eyebrow"></p>
+      <h1 class="title" id="title"></h1>
+      <svg class="heart" viewBox="-26 -20 52 42" aria-hidden="true"><use href="#heart"/></svg>
+      <p class="timer" id="timer"><span class="label" id="label"></span> <span class="countdown" id="countdown"></span></p>
+      <div class="dots-row" id="dots" aria-hidden="true"></div>
+    </section>
+  </main>
+
+  <div class="debug" id="debug" hidden></div>
+  <script src="script.js"></script>
+</body>
+</html>

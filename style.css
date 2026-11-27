@@ -1,0 +1,192 @@
+@font-face {
+  font-family: 'DM Serif Display';
+  src: url('fonts/DMSerifDisplay-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Lora';
+  src: url('fonts/Lora-VariableFont.ttf') format('truetype');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Lora';
+  src: url('fonts/Lora-Italic-VariableFont.ttf') format('truetype');
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: block;
+}
+
+:root {
+  --kraft: #A9825F;
+  --powder: #F2D0CF;
+  --rose: #E3A9A6;
+  --peach: #F6C9A8;
+  --cream: #FBF1E4;
+  --sage: #A9B89A;
+  --sage-dark: #5E6B4E;
+  --rose-dark: #8E4F4B;
+  --white: #FFFFFF;
+
+  /* в DM Serif нет кириллицы и «№» — их подхватывает Lora */
+  --display: 'DM Serif Display', 'Lora', Georgia, serif;
+  --text: 'Lora', Georgia, serif;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--kraft);
+  color: var(--sage-dark);
+  font-family: var(--text);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+}
+
+/* ===== Слои: дудлы → снег → карточка ===== */
+.doodles, #snow {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+}
+.doodles { z-index: 0; }
+#snow { z-index: 1; pointer-events: none; }
+
+.doodles .ink use {
+  fill: none;
+  stroke: var(--white);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 7 6;
+  opacity: .8;
+}
+.doodles .dots circle { fill: var(--white); opacity: .75; }
+
+/* ===== Карточка ===== */
+.stage {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* строка меню сверху, Dock снизу; карточка чуть ниже центра */
+  padding: 6vh 4vw 10vh;
+}
+
+.card {
+  position: relative;
+  transform: translateY(5vh);
+  width: clamp(18rem, 34vw, 42rem);
+  padding: clamp(2.6rem, 5.2vw, 5rem) clamp(1.6rem, 3vw, 3rem) clamp(1.6rem, 3vw, 2.8rem);
+  background: var(--cream);
+  border-radius: clamp(1rem, 2vw, 2rem);
+  box-shadow: 0 .6vw 1.8vw rgba(70, 45, 25, .18);
+  text-align: center;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  top: clamp(.5rem, .9vw, 1rem); right: clamp(.5rem, .9vw, 1rem);
+  bottom: clamp(.5rem, .9vw, 1rem); left: clamp(.5rem, .9vw, 1rem);
+  border: 2px dashed var(--rose);
+  border-radius: clamp(.6rem, 1.4vw, 1.4rem);
+  pointer-events: none;
+}
+
+.bow {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: clamp(6rem, 11vw, 12rem);
+  transform: translate(-50%, -52%);
+  overflow: visible;
+}
+.bow-fill path { fill: var(--rose); stroke: var(--rose-dark); stroke-width: 2.5; stroke-linejoin: round; }
+.bow-stitch path { fill: none; stroke: var(--white); stroke-width: 2.2; stroke-dasharray: 5 5; stroke-linecap: round; }
+.bow-knot { fill: var(--powder); stroke: var(--rose-dark); stroke-width: 2.5; }
+
+.eyebrow {
+  font-style: italic;
+  font-size: clamp(1rem, 1.55vw, 1.6rem);
+  color: var(--rose-dark);
+  letter-spacing: .01em;
+}
+.eyebrow:empty { display: none; }
+
+.title {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(5rem, 11vw, 12rem);
+  line-height: 1;
+  margin: .1em 0 .12em;
+  color: var(--sage-dark);
+}
+
+.timer {
+  font-size: clamp(1rem, 1.5vw, 1.55rem);
+  line-height: 1.4;
+}
+.timer[hidden] { display: none; }
+.label { font-style: italic; }
+.countdown {
+  display: inline-block;
+  font-family: var(--display);
+  font-size: 1.35em;
+  color: var(--rose-dark);
+  white-space: nowrap;
+}
+
+.heart { display: none; width: clamp(2rem, 3.2vw, 3.4rem); margin: .2em auto 0; overflow: visible; }
+.heart use { fill: var(--rose); stroke: var(--rose-dark); stroke-width: 2; }
+
+/* 28 точек — открытые и будущие окошки */
+.dots-row {
+  display: grid;
+  grid-template-columns: repeat(14, auto);
+  justify-content: center;
+  gap: clamp(.3rem, .45vw, .5rem);
+  margin: clamp(1.2rem, 2vw, 2rem) auto 0;
+  font-size: clamp(1rem, 1.4vw, 1.5rem);
+}
+.dots-row[hidden] { display: none; }
+.dots-row i {
+  width: .45em; height: .45em;
+  border-radius: 50%;
+  border: 1.5px solid var(--sage);
+}
+.dots-row i.done { background: var(--sage); }
+.dots-row i.today { background: var(--rose); border-color: var(--rose-dark); }
+
+/* Состояния, где вместо номера — фраза */
+.card[data-state="before"] .title,
+.card[data-state="day29"] .title,
+.card[data-state="newYearSoon"] .title,
+.card[data-state="newYear"] .title {
+  font-family: var(--text);
+  font-style: italic;
+  font-size: clamp(2.2rem, 3.9vw, 4.2rem);
+  line-height: 1.15;
+  margin: .25em 0 .45em;
+}
+.card[data-state="day29"] .heart { display: block; }
+.card[data-state="day29"] .title { margin-bottom: .1em; }
+
+/* ===== Отладка (?now=...) ===== */
+.debug {
+  position: fixed;
+  left: 1rem; bottom: 1rem;
+  z-index: 3;
+  padding: .3rem .6rem;
+  border-radius: .4rem;
+  background: rgba(0, 0, 0, .45);
+  color: #fff;
+  font: 13px/1.3 -apple-system, sans-serif;
+}
+.debug[hidden], .is-plash-app .debug { display: none; }
